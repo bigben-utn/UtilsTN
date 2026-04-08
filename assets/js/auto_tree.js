@@ -19,6 +19,13 @@ class Node {
             this.parent.hijos.push(this);
         }
     }
+
+    //Incrementa la longitud del padre según la longitud del nodo
+    updateParent() {
+        if (this.parent != null) {
+            this.parent.longitud += this.longitud;
+        }
+    }
     // padre = new Node("Padre", 0, 0, 0, null);
     // hijo = new Node("Hijo", 1, 1, 0, padre);
     
@@ -91,7 +98,31 @@ function buildTree(tokens) {
     return niveles;
 }
 
+//Actualiza la longitud y distancia de todos los nodos.
+function updateNodes(niveles) {
+    //Recorrido ascendente
+    for (let i=niveles.length; i>0; i--)
+    {
+        let nivel = niveles[i - 1];
+
+        for (let j=0; j<nivel.length; j++) {
+            let nodo = nivel[j];
+            
+            if (nodo.hijos.length == 0) {
+                nodo.longitud++;
+            }
+            else {
+                nodo.longitud += nodo.hijos.length - 1;
+            }
+            
+            nodo.updateParent();
+            nodo.distance = Math.floor(nodo.longitud / 2);
+        }
+    }
+}
+
 const input = document.getElementById("entrada").textContent;
 
 let tokens  = parse(input, "    ");
 let niveles = buildTree(tokens);
+updateNodes(niveles);
