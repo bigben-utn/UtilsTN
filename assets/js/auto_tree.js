@@ -4,10 +4,7 @@ class Node {
         this.nivel = nivel;
         this.salto = salto;
         this.id = id;
-
-        if (parent != null) {
-            this.setParent(parent);
-        }
+        this.setParent(parent);
 
         this.hijos      = [];
         this.longitud   = 0;
@@ -17,8 +14,10 @@ class Node {
     }
 
     setParent(parent) {
-        this.parent = parent;
-        this.parent.hijos.push(this);
+        if (parent != null) {
+            this.parent = parent;
+            this.parent.hijos.push(this);
+        }
     }
     // padre = new Node("Padre", 0, 0, 0, null);
     // hijo = new Node("Hijo", 1, 1, 0, padre);
@@ -28,6 +27,7 @@ class Node {
 
 //Limitación: [input] no puede ser especial para RegExp
 //Devuelve una lista de objetos, dichos objetos tienen una correspondencia unívoca con los nodos.
+//Objeto: {texto, nivel, salto}
 function parse(input, spechar) {
     let tokens = []
 
@@ -65,10 +65,33 @@ function parse(input, spechar) {
     return tokens;
 }
 
-const input = document.getElementById("entrada").textContent;
-tokens = parse(input, "    ");
+//Devuelve una matriz, cada fila representa un nivel del arbol, dicha fila está compuesta por los nodos correpondientes al nivel.
+function buildTree(tokens) {
+    let linaje  = [];
+    let niveles = [];
 
-for (let i=0; i<tokens.length; i++)
-{
-    console.log(`"${tokens[i].texto}": ${tokens[i].nivel}, ${tokens[i].salto}`);
+    for (let i=0; i<tokens.length; i++)
+    {
+        let token = tokens[i];
+        nodo = new Node(token.texto, token.nivel, token.salto, i, null);
+        if (linaje.length > token.nivel) {
+            linaje[token.nivel] = nodo;
+            niveles[token.nivel].push(nodo);
+        }
+        else {
+            linaje.push(nodo);
+            niveles.push([nodo]);
+        }
+
+        if (token.nivel >= 1) {
+            nodo.setParent(linaje[token.nivel - 1]);
+        }
+    }
+
+    return niveles;
 }
+
+const input = document.getElementById("entrada").textContent;
+
+let tokens  = parse(input, "    ");
+let niveles = buildTree(tokens);
