@@ -20,21 +20,16 @@ class Node {
         }
     }
 
-    //Incrementa la longitud del padre según la longitud del nodo
+    //Incrementa la longitud del padre según la longitud del nodo.
     updateParent() {
         if (this.parent != null) {
             this.parent.longitud += this.longitud;
         }
     }
-    // padre = new Node("Padre", 0, 0, 0, null);
-    // hijo = new Node("Hijo", 1, 1, 0, padre);
-    
-    // padre.texto = "Nuevo Texto";
 };
 
-//Limitación: [input] no puede ser especial para RegExp
+//Limitación: [input] no puede ser especial para RegExp.
 //Devuelve una lista de objetos, dichos objetos tienen una correspondencia unívoca con los nodos.
-//Objeto: {texto, nivel, salto}
 function parse(input, spechar) {
     let tokens = []
 
@@ -121,8 +116,42 @@ function updateNodes(niveles) {
     }
 }
 
+//Actualiza las posiciones lógico-absolutas de la descendencia de un nodo respecto de dicho nodo.
+function addSubtree(nodo, desfase) {
+    nodo.posLog.y = (nodo.nivel + nodo.salto) * 2; //Incluye al nodo imaginario de separación vertical.
+    nodo.posLog.x = nodo.distance + desfase;
+
+    if (nodo.hijos.length == 0) {
+        desfase += 2; //Incluye al nodo, y al nodo imaginario de separación horizontal.
+    }
+    else {
+        for (let i=0; i<nodo.hijos.length; i++)
+        {
+            hijo = nodo.hijos[i];
+            hijo.salto += nodo.salto;
+
+            desfase = addSubtree(hijo, desfase);
+        }
+    }
+
+    return desfase;
+}
+
 const input = document.getElementById("entrada").textContent;
 
 let tokens  = parse(input, "    ");
 let niveles = buildTree(tokens);
 updateNodes(niveles);
+
+let root = niveles[0][0];
+addSubtree(root, 0);
+
+for (let i=0; i<niveles.length; i++)
+{
+    let nivel = niveles[i];
+    for (let j=0; j<nivel.length; j++)
+    {
+        let nodo = nivel[j];
+        console.log(`[${nodo.texto}]: (${nodo.posLog.x}; ${nodo.posLog.y})`);
+    }
+}
