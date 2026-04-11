@@ -137,21 +137,36 @@ function addSubtree(nodo, desfase) {
     return desfase;
 }
 
-const input = document.getElementById("entrada").textContent;
-
-let tokens  = parse(input, "    ");
-let niveles = buildTree(tokens);
-updateNodes(niveles);
-
-let root = niveles[0][0];
-addSubtree(root, 0);
-
-for (let i=0; i<niveles.length; i++)
-{
-    let nivel = niveles[i];
-    for (let j=0; j<nivel.length; j++)
-    {
-        let nodo = nivel[j];
-        console.log(`[${nodo.texto}]: (${nodo.posLog.x}; ${nodo.posLog.y})`);
+function addDocChild(doc, name, attributes) {
+    const root = doc.childNodes[0].childNodes[0];
+    
+    let child = doc.createElement(name);
+    
+    for (let key in attributes) {
+        child.setAttribute(key, attributes[key]);
     }
+
+    root.appendChild(child);
 }
+
+//Crea la plantilla de documento genérico para draw.io
+function createDI_XML() {
+    const doc = document.implementation.createDocument(null, "mxGraphModel");
+    const root = doc.documentElement.appendChild(doc.createElement("root"));
+    
+    addDocChild(doc, "mxCell", {"id": "0"});
+    addDocChild(doc, "mxCell", {"id": "1", "parent": "0"});
+
+    return doc;
+}
+
+doc = createDI_XML();
+console.log(doc.childNodes[0]);
+
+// const input = document.getElementById("entrada").textContent;
+
+// let tokens  = parse(input, "    ");
+// let niveles = buildTree(tokens);
+// let root = niveles[0][0];
+// updateNodes(niveles);
+// addSubtree(root, 0);
